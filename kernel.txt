@@ -1,0 +1,222 @@
+RUN 1. Compilation and fresh replay of the first 19 modules
+
+Regenerated Minors.lean matches the checked-in text.
+Regenerated BiasMinors.lean matches the checked-in text.
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Checking Stages
+'Stages.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stages.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stages.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stages.omit_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stages.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking QuadraticImage
+'QuadraticImage.lowTerms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticImage.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticImage.sameHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Sampler
+'Sampler.image_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Products
+'Products.tensorRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Products.normProd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Products.width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Blocks
+'Products.Block.dimMerge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Products.Block.dimClose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Products.Block.exactTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Tables
+'Tables.hull_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.reduced_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.full_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Minors
+'Tables.witness13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.witness14' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Separation
+'Tables.direct_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.lifted_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.after_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.single_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.power_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Bridge
+'Tables.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.three_per_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.bridge_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.bridge_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.shearPerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.shifted_shear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Defect
+'Defect.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Defect.exceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Defect.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Periods
+'Periods.period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periods.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periods.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Extraction
+'Extraction.mask_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Extraction.variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Extraction.leftover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Privacy
+'Privacy.correct' depends on axioms: [propext]
+'Privacy.two_worlds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Privacy.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Privacy.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Privacy.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Privacy.tv_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Filtration
+'Filtration.exact_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Filtration.rank_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shared
+'Shared.joint_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shared.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shared.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shared.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Bias
+'Bias.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bias.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BiasMinors
+'Bias.all_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Slices
+'Bias.slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bias.leaf_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bias.leaf_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Forced
+'Forced.apply_switch' depends on axioms: [propext]
+'Forced.include_step' depends on axioms: [propext, Quot.sound]
+'Forced.last' depends on axioms: [propext, Classical.choice, Quot.sound]
+All 19 modules compiled.
+replaying Stages with --fresh
+Fresh replay passed for Stages
+replaying QuadraticImage with --fresh
+Fresh replay passed for QuadraticImage
+replaying Sampler with --fresh
+Fresh replay passed for Sampler
+replaying Products with --fresh
+Fresh replay passed for Products
+replaying Blocks with --fresh
+Fresh replay passed for Blocks
+replaying Tables with --fresh
+Fresh replay passed for Tables
+replaying Minors with --fresh
+Fresh replay passed for Minors
+replaying Separation with --fresh
+Fresh replay passed for Separation
+replaying Bridge with --fresh
+Fresh replay passed for Bridge
+replaying Defect with --fresh
+Fresh replay passed for Defect
+replaying Periods with --fresh
+Fresh replay passed for Periods
+replaying Extraction with --fresh
+Fresh replay passed for Extraction
+replaying Privacy with --fresh
+Fresh replay passed for Privacy
+replaying Filtration with --fresh
+Fresh replay passed for Filtration
+replaying Shared with --fresh
+Fresh replay passed for Shared
+replaying Bias with --fresh
+Fresh replay passed for Bias
+replaying BiasMinors with --fresh
+Fresh replay passed for BiasMinors
+replaying Slices with --fresh
+Fresh replay passed for Slices
+replaying Forced with --fresh
+Fresh replay passed for Forced
+Fresh replay completed for 19 modules.
+
+RUN 2. Recompilation of all 20 modules and fresh replay of Growth
+
+Regenerated Minors.lean matches the checked-in text.
+Regenerated BiasMinors.lean matches the checked-in text.
+Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Checking Stages
+'Stages.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stages.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stages.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stages.omit_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stages.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking QuadraticImage
+'QuadraticImage.lowTerms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticImage.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticImage.sameHull' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Sampler
+'Sampler.image_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Products
+'Products.tensorRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Products.normProd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Products.width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Blocks
+'Products.Block.dimMerge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Products.Block.dimClose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Products.Block.exactTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Tables
+'Tables.hull_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.reduced_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.full_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Minors
+'Tables.witness13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.witness14' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Separation
+'Tables.direct_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.lifted_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.after_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.single_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.power_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Bridge
+'Tables.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.three_per_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.bridge_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.bridge_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.shearPerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tables.shifted_shear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Defect
+'Defect.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Defect.exceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Defect.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Periods
+'Periods.period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periods.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periods.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Extraction
+'Extraction.mask_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Extraction.variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Extraction.leftover' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Privacy
+'Privacy.correct' depends on axioms: [propext]
+'Privacy.two_worlds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Privacy.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Privacy.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Privacy.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Privacy.tv_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Filtration
+'Filtration.exact_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Filtration.rank_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Shared
+'Shared.joint_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shared.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shared.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Shared.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Bias
+'Bias.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bias.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking BiasMinors
+'Bias.all_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Slices
+'Bias.slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bias.leaf_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bias.leaf_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Forced
+'Forced.apply_switch' depends on axioms: [propext]
+'Forced.include_step' depends on axioms: [propext, Quot.sound]
+'Forced.last' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Growth
+'Growth.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Growth.fused_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Growth.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Growth.example_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+All 20 modules compiled.
+replaying Growth with --fresh
+Fresh replay passed for Growth
+Fresh replay completed for 1 modules.

@@ -1,0 +1,40 @@
+F5, d=3. Full evaluation matrices: affine dimensions 4, 12, 13.
+All five fixed biases: rank 13 and the same twelve free coordinates.
+Checked 78,125 translated-square entries and 78,125 lifted entries.
+Coefficient matrices over Fp (p, d, h, direct, reset)
+  5 1 2 5 5
+  5 2 2 9 9
+  5 3 2 13 14
+  5 4 2 20 20
+  5 5 2 27 27
+  5 8 2 53 54
+  7 5 2 26 27
+  7 2 3 16 16
+  7 3 3 25 30
+  7 4 3 50 50
+  11 3 1 5 5
+  11 5 4 155 182
+  11 7 4 449 450
+  11 3 5 61 91
+  11 5 5 371 378
+  13 3 6 85 140
+  13 4 5 196 196
+Verified both ranks for 27 choices of field, dimension, form and power.
+Two shared leaves: rank 195 in the 196 original coordinates.
+Joint monomial ranks passed for three choices of chart sizes.
+m  fixed  shared-fused  shared-balanced  reset  (terminal widths)
+1 12 13 13 13
+2 168 194 194 195
+4 28560 37348 38021 38415
+8 815730720 1317613732 1445672468 1475789055
+16 665416609183179840 1479952348251600196 2089968887624555750 2177953337809371135
+Worked example: the twelve-entry table decrypts to 4.
+Passed 66 independent synthetic flows with 1, 2 or 4 blocks.
+Every level decrypted correctly. Alternate-key identities also passed.
+Four-block affine widths after squaring and after each product level:
+  fixed [48, 336, 28560]
+  shared [49, 386, 38021]
+  reset [52, 390, 38415]
+F7 shear: all 16,807 inputs passed inverse and quadratic-form checks.
+Scalar adaptive experiment: uniform views for 5 biases and 2 worlds.
+All exact checks passed.

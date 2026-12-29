@@ -1,0 +1,1160 @@
+\documentclass[orivec]{llncs}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{plain}
+\setlength{\emergencystretch}{1.2em}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Aff}{\operatorname{aff}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\TV}{\mathsf{TV}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calY}{\mathcal Y}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\calV}{\mathcal V}
+\newcommand{\qend}{\hfill$\square$}
+\newcommand{\paperref}[2]{\href{#1}{#2}}
+\newcommand{\verify}[1]{\texttt{#1}}
+\hypersetup{pdftitle={Exact Table Sizes for Homomorphic Evaluation with Multivariate Quadratic Masks},pdfauthor={},pdfsubject={Cryptography research draft}}
+\begin{document}
+\title{Exact Table Sizes for Homomorphic Evaluation\texorpdfstring{\\}{ }with Multivariate Quadratic Masks}
+\author{}
+\institute{}
+\maketitle
+\thispagestyle{plain}
+\begin{abstract}
+An evaluator receives a masked input and tables prepared before the input
+is chosen. How many encrypted field elements must a table contain if it
+switches every live wire to a fresh key by public affine combinations?
+We prove a simultaneous optimum for every prescribed sequence of
+switches. A quadratic gate admits a small interpolation set, and full row
+rank of the linear mask coefficients suffices to realize the abstract lower
+bound on actual key inputs.
+
+Switching can discard a relation needed by a later multiplication.
+For $m$ disjoint three-variable quadratic forms over $\F_5$, switching
+their values before squaring increases the minimum terminal width from
+$13^m-1$ to $14^m-1$. A quadratic decoder preserves the relation with
+three entries per block. When all blocks share one private scalar, joint
+switching gives a third, exactly computable sequence of widths. We also
+derive the ranks for higher powers and relate them to known dimensions
+of orthogonal group modules.
+
+The construction supports a fixed circuit and one private-key batch.
+We give a statistical privacy bound and a separate reduction under an
+explicit decision assumption. The width counts encrypted scalars.
+Both the width and public preprocessing can grow exponentially.
+\keywords{Homomorphic evaluation $\cdot$ Multivariate quadratics
+$\cdot$ Key switching $\cdot$ Affine dimension}
+\end{abstract}
+
+\section{Introduction}
+Suppose a data owner sends $y=x+z$ for a secret mask $z$ and wants
+an evaluator to return an encrypted value of $Q(x)^2$. Here $Q$ is a
+public quadratic form. The evaluator can first obtain an encryption of
+$Q(x)$ under a new key. That choice seems attractive because it keeps
+the degree in each key small. It can also enlarge the next table.
+
+Consider $Q(y)=y_1^2+y_2^2+y_3^2$ over $\F_5$. The intermediate value
+as a function of the public input is
+\[
+ Q(y-z)=Q(y)+u^\top y+c,\qquad u=-2z,\quad 4c=u^\top u.
+\]
+Its four coefficients vary in a three-parameter family. The smallest
+affine space containing that family allows $u$ and $c$ to vary
+independently. Squaring makes this extra freedom measurable. The sum
+of the three diagonal quadratic coefficients of the square is
+$6c+u^\top u$, which vanishes on every translated form. After an affine
+switch the same sum can be arbitrary.
+
+This example raises two questions. How much encrypted preprocessing
+does a prescribed sequence of fresh-key switches require? Can a
+switch keep the intermediate relations while still returning a
+quadratic polynomial in the new key? We answer both questions in a
+model that separates the encrypted table length from the cost of
+representing its public decoder.
+
+\paragraph{Results.}
+We represent a state by one vector of functions of the public input,
+one function per live wire. At each affine switch the exact next
+state space is the affine hull of the gate image of the preceding
+space. A single construction attains every minimum at once
+(Theorem~\ref{thm:profile}). We give a sufficient condition under
+which local correctness on old keys forces this same hull, even when
+the mask need not be onto (Lemma~\ref{lem:coverage}).
+
+For disjoint inputs, the dimension lost at the first switch can
+multiply across an entire product tree. We derive the two ranks for
+arbitrary powers $h$ in prime characteristic $p>2h$ and give a direct
+matrix proof for the square. A change in the order of decoding and
+evaluation preserves the smaller width at every later affine switch.
+For one shared private offset we compute the exact joint width at
+every level of a balanced tree. Table~\ref{tab:preview} illustrates
+the distinction between ordinary, shared and fixed coefficients.
+
+\begin{table}[t]
+\centering
+\caption{Four blocks over $\F_5$. Each number counts encrypted field
+elements in one joint table. The first column of costs switches either
+the input parameters or the four intermediate forms. The last two
+columns are successive product levels.}
+\label{tab:preview}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+First switch & First & Squares & Pairs & Root\\
+\midrule
+Input masks, fixed zero offset & 12 & 48 & 336 & 28,560\\
+Input masks and one shared offset & 13 & 49 & 386 & 38,021\\
+Affine switch of the four forms & 16 & 52 & 390 & 38,415\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Scope.}
+The dealer prepares the tables for a fixed arithmetic program. The
+owner sends one field vector. Public evaluation produces a polynomial
+that the recipient evaluates at the last secret key. We count encrypted
+scalars under an explicit local correctness condition. The first and
+third rows of Table~\ref{tab:preview} implement the same zero-offset
+target using different first decoders. The second and third can
+likewise implement the same shared-offset target. The middle row
+allows an additional private input and should be compared accordingly.
+The model gives neither general fully homomorphic encryption nor a
+lower bound for unrestricted homomorphic encryption.
+
+\subsection{Related work}
+Precomputing correlations for multiplication goes back to
+Beaver~\cite{beaver}. Arithmetic garbling~\cite{aik}, labeled
+homomorphic encryption~\cite{labhe} and the offset families used in
+function secret sharing~\cite{fss} offer several ways to separate
+preprocessing from input-dependent work. Our rows are translated
+functions. The additional constraint here is that a single affine
+decoder must serve every public input and every hypothetical old key
+at a specified boundary.
+
+Key switching and changes in representation are central to
+lattice-based homomorphic encryption~\cite{bv}. Chen~\cite{chen}
+studies where to relinearize under a cost model for lattice ciphertexts.
+We fix the boundaries and measure the minimum number of encrypted
+scalars that represent their entire function families. The operation
+of taking an affine hull has a much older role in program analysis,
+including Karr's algorithm~\cite{karr}. Its use here gives an exact
+cost because the admissible decoder images are precisely affine spaces.
+
+Multivariate polynomial representations and security assumptions
+must be distinguished. Dowerah and Krishnaswamy~\cite{dk} use
+multivariate polynomial evaluation with an LWE assumption.
+Polynomial generators and multivariate quadratic assumptions were
+studied by Liu, Lu and Yang~\cite{llu} and Huang, Liu and
+Yang~\cite{hly}. Our computational statement specifies a distribution
+for each mask. No implication from the search problem for quadratic
+equations is used.
+
+The algebraic ranks also have precedents. Arslan and Sin~\cite{as}
+give dimension formulas for classical group modules that specialize
+to our translate ranks in the overlapping range. Flavi~\cite{flavi}
+studies powers of quadrics and catalecticants over the complex numbers.
+Section~\ref{sec:powers} gives an elementary finite-field derivation
+and identifies the matching dimension formula. Our focus is how
+these dimensions change under a prescribed sequence of switches,
+including joint switches with a shared parameter.
+
+\section{A batch with prescribed key changes}\label{sec:model}
+Let $K=\F_p$ for a prime $p\geq 5$. All vector spaces have finite
+dimension over $K$. For a nonempty set $S$, write $\Aff S$ for its
+affine hull. Its dimension is the dimension of
+$\Span\{s-s_0:s\in S\}$ for any $s_0\in S$. We charge no encrypted
+entry for a public constant. In particular, a line of functions
+$a+K b$ has cost one if $b\ne0$, even when $a$ and $b$ are linearly
+independent.
+
+\subsection{Syntax and correctness}
+Fix an input dimension $N$, a set of public labels $\calY=K^N$ and
+a program with $L$ prescribed boundaries, including the output.
+A state after boundary $i$ lies in
+$\calV_i=\{f:\calY\to K^{w_i}\}$, where $w_i$ counts all live wires.
+The public block $G_i:\calV_{i-1}\to\calV_i$ evaluates the prescribed
+gates pointwise in $y$. It may also use public constants depending on
+$y$. Carries are identity gates. Unless a block is explicitly fused,
+every coordinate has degree at most two in the incoming wires.
+
+\begin{definition}[Affine switch]\label{def:switch}
+A width-$k_i$ switch has a public affine decoder
+$D_i:K^{k_i}\to\calV_i$. A dealer computes a payload
+$\phi_i(s_{i-1})\in K^{k_i}$ from the old key and public information.
+It publishes a fresh mask description $P_i:K^{n_i}\to K^{k_i}$ and
+\begin{equation}\label{eq:switch}
+ v_i=\phi_i(s_{i-1})+P_i(s_i),\qquad
+ C_i(S)=D_i\big(v_i-P_i(S)\big).
+\end{equation}
+The keys are independent. Each coordinate of $P_i$ has total degree
+at most two. The decoder and payload rule are fixed before the
+current masked payload is revealed. No additional secret-dependent
+side information is published. At a fixed earlier public transcript,
+local correctness requires
+\begin{equation}\label{eq:local}
+ D_i(\phi_i(t))=G_i(C_{i-1}(t))\qquad\text{for every old key }t.
+\end{equation}
+The equality is simultaneous for all $y\in\calY$.
+\end{definition}
+
+The old key in~\eqref{eq:local} is a formal variable. The public
+tables already issued stay fixed when it varies. This requirement
+is stronger than agreement only at the actual sampled key.
+Metadata and widths are public functions of the program, public
+descriptions and prior public transcript. They convey no extra
+information about hidden parameters.
+
+\paragraph{Setup.}
+Choose $P_0:K^{n_0}\to K^N$, sample $s_0$, and put
+$C_0(S)(y)=y-P_0(S)$. For each block prepare~\eqref{eq:switch} before
+the batch is chosen. An optional private setup parameter, such as the
+scalar in Section~\ref{sec:shared}, is included in the old state at
+the first boundary. The payload then depends on that parameter too,
+and local correctness quantifies over it. The sender receives the
+input key. The recipient receives only the last decryption key.
+
+\paragraph{Encryption, evaluation and decryption.}
+The sender publishes $y=x+P_0(s_0)$ once. For a decoder expressed as
+$D_i(a)(y)=b_i(y)+M_i(y)a$, the evaluator can output the coefficients
+of the polynomial
+\[
+ b_i(y)+M_i(y)v_i-M_i(y)P_i(S).
+\]
+In particular, it can do this at the last boundary without intermediate
+keys. The recipient plugs in $s_L$. At $S=s_i$ the two masks in
+\eqref{eq:switch} cancel. Induction using~\eqref{eq:local} gives the
+prescribed output on $x$. Correctness has zero error. A table can
+support many functions of the same batch by including their wires.
+Fresh independent batches require fresh masks and tables.
+Appendix~\ref{app:example} gives a complete numerical example.
+
+\paragraph{What is measured.}
+The profile is $(k_1,\ldots,k_L)$. Each coordinate counts one encrypted
+field element, even if used by several wires. It excludes the online
+input, public mask descriptions, decoder representation, and the
+secret keys. We give their separate costs in Section~\ref{sec:cost}.
+A repeated multiplication with a new key is implemented by preparing
+the next payload using the old key offline. The evaluator gains no
+general multiplication procedure for arbitrary future circuits.
+
+\subsection{Universal and concrete requirements}
+Write
+\[
+ A_0=\{y\mapsto y-z:z\in K^N\},\qquad B_i=D_i(K^{k_i}).
+\]
+In the universal version set $B_0=A_0$ and require
+\begin{equation}\label{eq:cover}
+ G_i(B_{i-1})\subseteq B_i\qquad(1\le i\le L).
+\end{equation}
+An extra independent private input enlarges $A_0$ by the corresponding
+constant wire. The concrete version requires~\eqref{eq:local}. An onto
+input mask and onto masks feeding all later blocks make the two
+requirements equivalent as existence conditions for payloads.
+The next section gives a weaker sufficient condition for quadratic
+blocks. We use the universal version whenever the distinction matters.
+
+\section{The minimum profile}\label{sec:profile}
+\begin{theorem}[Simultaneous optimum]\label{thm:profile}
+For nonempty initial affine space $A_0$, define recursively
+\begin{equation}\label{eq:profile}
+ A_i=\Aff G_i(A_{i-1}),\qquad r_i=\dim A_i .
+\end{equation}
+The profile $(r_1,\ldots,r_L)$ is the componentwise least feasible
+profile under~\eqref{eq:cover}. The conclusion holds for any fixed
+blocks, including fused blocks of higher degree.
+\end{theorem}
+\begin{proof}
+For a feasible sequence, induct on $i$. If $A_{i-1}\subseteq B_{i-1}$
+then $G_i(A_{i-1})\subseteq B_i$. The right side is affine, so it
+contains $A_i$. An affine image of $K^{k_i}$ has dimension at most
+$k_i$, giving $r_i\le k_i$ simultaneously.
+
+For attainment, choose $a_i\in A_i$ and a basis
+$b_{i,1},\ldots,b_{i,r_i}$ of its direction. Use
+\[
+ D_i(u)=a_i+\sum_{j=1}^{r_i}u_j b_{i,j}.
+\]
+The payload for old key $t$ is the unique vector of coordinates of
+$G_i(C_{i-1}(t))-a_i$ in this basis. This definition uses the entire
+function of $y$, so it is available before encryption. At every
+boundary the decoder image is exactly $A_i$. The same choices
+therefore attain all minima. \qend
+\end{proof}
+
+\paragraph{Computing an optimal table.}
+Represent a function by its values on $\calY$ or by coordinates in
+any known independent function basis. For a gate $g$ and a chart
+$a+\sum_{j=1}^r u_j b_j$, let $f(u)=g(a+\sum_j u_j b_j)$. Take the
+image of $0$ as the next origin. Row-reduce the differences from the
+other images, retaining a basis and pivot columns for later coordinate
+extraction. For a quadratic $f$ it suffices to evaluate
+\begin{equation}\label{eq:stencil}
+ 0,\quad e_j,\quad -e_j,\quad e_j+e_k\ (j<k).
+\end{equation}
+Indeed, write $f(u)=c+\ell(u)+B(u,u)$ for a linear map $\ell$ and
+a bilinear map $B$. Opposite inputs isolate $\ell(e_j)$ and
+$B(e_j,e_j)$ by subtraction and addition. Pair sums isolate
+$B(e_j,e_k)+B(e_k,e_j)$. These span every difference $f(u)-c$.
+The sample count is $1+2r+\binom r2$, independent of the size of the
+full key space. Each sample is still a vector of functions.
+
+\begin{lemma}[Coverage on actual keys]\label{lem:coverage}
+Let $\mu(s)=Ls+R(s)$, where $L$ is surjective linear and
+$R(\lambda s)=\lambda^2R(s)$. For every quadratic vector map $f$,
+\[
+ \Aff\{f(\mu(s)):s\in K^n\}=\Aff\{f(u):u\in K^k\}.
+\]
+A fixed translation of $\mu$ and a change of sign are allowed.
+\end{lemma}
+\begin{proof}
+The left side contains $f(0)$. Let $V$ be its direction. Along a ray
+$s\mapsto\lambda s$, the difference $f(\mu(\lambda s))-f(0)$ has
+degree at most four in $\lambda$. Interpolation at $0,\pm1,\pm2$
+places each coefficient in $V$. In the notation just used, the first
+two coefficients are
+\[
+ \ell(Ls),\qquad \ell(R(s))+B(Ls,Ls).
+\]
+Surjectivity gives $\ell(u)\in V$ for every $u$. Subtracting
+$\ell(R(s))$ therefore gives $B(u,u)\in V$ for every $u$.
+This proves the reverse inclusion. The forward inclusion is immediate.
+A fixed translation or sign can be absorbed into $f$. \qend
+\end{proof}
+
+Apply Lemma~\ref{lem:coverage} to
+$f(u)=G_i(D_{i-1}(v_{i-1}-u))$ and absorb the mask constant into
+$v_{i-1}$. At the input use $y-u$ in place of the decoder. If the
+linear part of every incoming mask has full row rank, then
+\eqref{eq:local} forces~\eqref{eq:cover} for quadratic blocks.
+The incoming condition entails $n_i\ge k_i$ for the relevant masks.
+An expanding mask with $k_i>n_i$ needs a separate coverage argument.
+No rank condition is needed on the last mask for this conclusion.
+An independent scalar parameter can be carried as an additional
+identity coordinate in the first application.
+
+For a uniform $k$ by $n$ linear coefficient matrix with $n\ge k$,
+the probability of deficient row rank is at most
+$(p^k-1)p^{-n}/(p-1)$. For each one-dimensional subspace of row
+combinations the probability that it annihilates every column is
+$p^{-n}$. Sum over these subspaces. We do not condition the privacy
+experiment on passing this test. The construction works for every
+mask, and the test certifies the matching lower bound.
+
+\paragraph{Omitting a boundary.}
+For arbitrary maps $g,h$ and affine $A$ one has
+\begin{equation}\label{eq:omit}
+ \Aff (h\circ g)(A)\subseteq\Aff h(\Aff g(A)).
+\end{equation}
+All subsequent closures are monotone. Fusing two blocks can therefore
+only decrease later optimum widths, at the expense of evaluating a
+higher-degree block in preprocessing. Lemma~\ref{lem:coverage}
+requires a quadratic map at its point of application. For a fused
+quartic block we use universal inputs or an onto incoming mask.
+Full row rank alone is not invoked for that block.
+
+\begin{lemma}[An affine last switch]\label{lem:last}
+Suppose every incoming mask is onto. Intermediate decoders may be
+arbitrary functions satisfying~\eqref{eq:local}. At the last affine
+switch the width is at least
+$\dim\Aff (G_L\circ\cdots\circ G_1)(A_0)$.
+\end{lemma}
+\begin{proof}
+For any fixed public vector $v$, the set of $D(v-P(s))$ as $s$ varies
+is the whole image of $D$. Inductively every state obtained by direct
+evaluation on the initial family occurs in the next decoder image.
+The final image is affine and must contain their hull. \qend
+\end{proof}
+
+\section{Where a switch costs one dimension}\label{sec:square}
+Let $d\ge1$, let $H$ be a nonsingular symmetric $d$ by $d$ matrix over
+$K$, and put $Q(y)=y^\top Hy$. Write
+\[
+ f_z(y)=Q(y-z),\qquad
+ g_{u,c}(y)=Q(y)+u^\top y+c .
+\]
+We compare the family $f_z^2$ to the family obtained by squaring the
+smallest affine image containing all $f_z$. All powers and products
+of functions are pointwise.
+
+\begin{lemma}\label{lem:first}
+The affine hull of $\{f_z:z\in K^d\}$ is the family of all $g_{u,c}$.
+It has dimension $d+1$.
+\end{lemma}
+\begin{proof}
+The difference $f_z-f_{-z}=-4y^\top Hz$ spans all linear forms as
+$z$ varies. The sum $f_z+f_{-z}-2f_0=2Q(z)$ supplies the constants
+because $Q$ is nonzero. The expansion of $Q(y-z)$ gives the opposite
+inclusion. \qend
+\end{proof}
+
+\begin{theorem}[Square ranks]\label{thm:square}
+Set $J=2+2d+\binom{d+1}{2}$ and $\delta=\mathbf 1_{p\mid d+2}$.
+Then
+\[
+ \dim\Span\{g_{u,c}^2\}=J,\qquad
+ \dim\Span\{f_z^2\}=J-\delta .
+\]
+Both minimum affine widths are one less than their respective
+linear dimensions.
+\end{theorem}
+\begin{proof}
+All variable degrees below are less than $p$. Consequently the
+evaluation map from these polynomials to functions on the full field
+grid is injective. This follows by the univariate root bound and
+induction on the variables. In particular a polynomial with vector
+coefficients has the same linear span of values as of coefficients.
+For the nontrivial inclusion, apply every linear functional vanishing
+on all its values.
+
+Let $\calS_j$ denote the space of homogeneous polynomials of degree
+$j$ in $d$ variables, with $\calS_0=K$. Expanding in $u,c$ shows that
+the span of the general squares is
+\begin{equation}\label{eq:ambient}
+ K Q^2\ \oplus\ Q\calS_1\ \oplus\ \calS_2\
+ \oplus\ \calS_1\ \oplus\ K.
+\end{equation}
+For instance, coefficients of $u_i u_j$ supply the quadratics, those
+of $cu_i$ supply the linear terms, and $c^2$ supplies the constant.
+The five summands have distinct degrees. Their dimensions add to $J$.
+
+For the translates, write $b=y^\top Hz$. We have
+\begin{equation}\label{eq:expand}
+ f_z(y)^2=Q(y)^2-4Q(y)b+2Q(y)Q(z)+4b^2-4bQ(z)+Q(z)^2 .
+\end{equation}
+The terms of degrees $0,1,3,4$ in $z$ give the same four corresponding
+spaces in~\eqref{eq:ambient}. For degree three, multiplication by
+$Q(z)$ is injective on linear forms and $H$ is invertible, so the
+coefficient matrix has rank $d$. The middle degree is the image of
+the operator
+\begin{equation}\label{eq:middle}
+ M(Z)=2\tr(HZ)H+4HZH
+\end{equation}
+on symmetric matrices, since $zz^\top$ spans them by polarization.
+A quadratic polynomial determines its symmetric matrix in odd
+characteristic. Multiplying $M(Z)=0$ on both sides by $H^{-1}$ forces
+$Z=aH^{-1}$. Conversely $M(aH^{-1})=2a(d+2)H$. Thus the kernel has
+dimension $\delta$.
+
+Every row in either family has the same degree-four part $Q^2$.
+A linear functional extracting a nonzero coefficient and dividing by
+its fixed value takes value one on every row. Hence the direction of
+the hull has codimension one in the span. \qend
+\end{proof}
+
+\paragraph{Reading the missing coordinate.}
+When $p\mid d+2$, apply $\ell$ to a row by taking
+$\tr(H^{-1}A)$, where $A$ is the symmetric matrix of its degree-two
+part. On $f_z^2$ it is zero by~\eqref{eq:middle}. On
+$(f_z+t)^2$ it is $2dt=-4t$ in $K$. Thus a shared additive input can
+be read as a linear coordinate of the \emph{formal row}. The row
+is represented in encrypted form in the protocol.
+
+\subsection{Independent products}\label{sec:tree}
+Call a set of rows normalized if a linear functional is one on all its
+members. For a nonempty normalized set $S$ of linear rank $R$,
+$\dim\Aff S=R-1$. Its affine hull has the same linear span and remains
+normalized.
+
+\begin{lemma}[Disjoint labels]\label{lem:tensor}
+If $S$ and $T$ are normalized function families of ranks $R$ and
+$R'$ on independent label sets, the family
+\[
+ \{(y,y')\mapsto f(y)g(y'): f\in S,\ g\in T\}
+\]
+is normalized of rank $RR'$. For parallel wires whose parameters can
+be chosen independently, the affine hull of their joint family is
+the product of the separate hulls.
+\end{lemma}
+\begin{proof}
+Products of two row bases span by distributivity. A zero combination
+of these products gives a zero combination in the first basis for
+each fixed second label. Independence of the second basis then
+forces every coefficient to vanish. Applying the normalizing
+functionals in succession proves normalization. For the last claim
+fix a base point in each set and vary one coordinate at a time.
+The differences span the direct sum of the separate directions. \qend
+\end{proof}
+
+\begin{corollary}[Exact separation]\label{cor:gap}
+Consider $\prod_{j=1}^m Q(x_j)^2$ with disjoint input blocks.
+Use affine switches after all squares and at all internal nodes of
+any binary product tree. With no intervening affine switch between
+$Q$ and its square, the minimum width at the root is
+$(J-\delta)^m-1$. With a mandatory affine switch on the $Q$ values
+before squaring, the minimum is $J^m-1$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:profile} fixes the intermediate spaces. Apply
+Lemma~\ref{lem:first} and Theorem~\ref{thm:square} at the leaves.
+At any product node the subtrees use disjoint labels and can vary
+independently. By Lemma~\ref{lem:tensor} ranks multiply, and closing
+the resulting family affinely preserves its rank. Induction on the
+tree proves both claims. Carrying a completed subtree through an
+extra level leaves its hull unchanged. \qend
+\end{proof}
+
+For $p=5$ and $d=3$, adding one to each width gives the ratio
+$(14/13)^m$. Both widths grow exponentially in $m$. For a fixed
+zero offset the smaller terminal width is also the lower bound of
+Lemma~\ref{lem:last} with onto masks. The next section attains it
+while placing a genuine key change before the square.
+
+\section{Preserving the intermediate relation}\label{sec:preserve}
+\subsection{Move the affine encoding to the input}
+For one block let $z$ be the input mask and let $r$ be a fresh
+independent uniform vector. Publish $v=z+r$. Use a quadratic decoder
+in the unmasked table coordinates, returning the ciphertext
+\begin{equation}\label{eq:repair}
+ C_1(S)(y)=Q(y-v+S).
+\end{equation}
+At $S=r$ it decrypts to $Q(x)$. For every fixed $v$ the family of
+rows as $S$ varies is exactly $\{f_z:z\in K^d\}$. Thus the next
+affine switch sees the original translates. With a common scalar $t$,
+also publish $v_t=t+r_t$ for a fresh independent uniform $r_t$ and
+add $v_t-S_t$ in~\eqref{eq:repair}.
+
+\begin{proposition}[First width]\label{prop:first}
+Encoding the $m$ translated forms at a single boundary costs at least
+$dm$ field elements, even with an arbitrary decoder. With one freely
+varying common offset it costs at least $dm+1$. The construction above
+attains both bounds with degree at most two in the fresh key.
+\end{proposition}
+\begin{proof}
+The linear coefficients determine $z=-H^{-1}u/2$ in each block.
+When present, $t$ is the remaining constant after subtracting $Q(z)$.
+For fixed public metadata the tuple of functions thus takes $p^{dm}$
+or $p^{dm+1}$ distinct values. An exact decoder must distinguish them
+using at most $p^k$ inputs. The claimed costs and degrees follow
+from~\eqref{eq:repair}. \qend
+\end{proof}
+
+This decoder is outside the affine-output restriction of
+Definition~\ref{def:switch}. It changes the representation at the
+first boundary only. For the zero-offset product it attains the
+terminal lower bound of Lemma~\ref{lem:last} even against arbitrary
+intermediate decoders when all incoming masks are onto. The fresh
+pad is as long as the encoded vector. There is no key compression.
+
+\subsection{The best affine encoding before a quadratic decoder}
+Let $V,W$ be finite-dimensional and
+$g(x)=c+Lx+B(x,x)$ for $x\in V$, with $L:V\to W$ linear and
+$B:V\times V\to W$ bilinear. All public labels may be coordinates
+of $W$. Define the linear map
+\[
+ T(h)=\big(Lh,\ x\mapsto B(h,x)+B(x,h)\big).
+\]
+\begin{theorem}\label{thm:period}
+Among factorizations $g=D\circ E$ with $E:V\to K^k$ affine and $D$
+arbitrary, the least $k$ is $\rank T$. It is attained with $E$
+linear, onto, and $D$ quadratic.
+\end{theorem}
+\begin{proof}
+The translation periods of $g$ are precisely $\ker T$. Indeed,
+if $g(x+h)=g(x)$ for every $x$, taking $x=0$ gives
+$Lh+B(h,h)=0$. Subtracting this equality leaves
+$B(h,x)+B(x,h)=0$ for all $x$. Taking $x=h$ and using odd
+characteristic gives $B(h,h)=0$ and then $Lh=0$. The converse follows
+by expansion.
+
+Absorb any encoder constant into $D$. Every vector in $\ker E$ is
+a period, so rank-nullity gives $k\ge\rank T$. Choose $E$ to be
+$T$ followed by a coordinate isomorphism on its image, and let $S$
+be a linear right inverse. For every $x$, $SE x-x$ lies in $\ker T$.
+Hence $D=g\circ S$ works and remains quadratic. \qend
+\end{proof}
+
+\paragraph{A nonlinear fresh mask that keeps degree two.}
+Substituting an arbitrary quadratic mask into a quadratic decoder may
+raise the key degree to four. A sufficient condition for a translated
+form is a quadratic permutation $R$ with $Q(R(S))=Q(S)$. Then
+$Q(c+R(S))=Q(c)+2c^\top HR(S)+Q(S)$ has degree at most two.
+For example, for $a\in K$ put
+\begin{align*}
+ Q(u,w,v,x,t)&=2(uv+wx)+t^2,\\
+ R_a(u,w,v,x,t)&=(u,w,v+atw,x-atu,t).
+\end{align*}
+The two cubic terms cancel, and $R_{-a}$ is the inverse. Use
+$v_{\rm pub}=z+R_a(s)$ and evaluate $Q(y-v_{\rm pub}+R_a(S))$.
+The fresh pad is uniform for a uniform secret. Over $\F_7$ this
+five-variable form also has the exceptional square rank, $26$
+instead of $27$. The permutation requires the full entropy of a
+five-coordinate pad.
+
+\section{A shared private offset}\label{sec:shared}
+Take $p\mid d+2$ and let $t\in K$ be one private parameter fixed by
+the dealer before the online input is chosen. The target family is
+\begin{equation}\label{eq:target}
+ F_t(x_1,\ldots,x_m)=\prod_{j=1}^m (Q(x_j)+t)^2 .
+\end{equation}
+Local correctness holds for all $t$. We use the switch of
+Section~\ref{sec:preserve}, then one joint affine switch after the
+squares, then a joint affine switch at every level of a balanced
+binary tree. Throughout this section $m=2^a$ unless specified.
+
+\subsection{The common coordinate after squaring}
+Set $b=J-2$. Write $\lambda$ for the normalized top coefficient
+from Theorem~\ref{thm:square} and $\rho=\ell/(2d)$ for the trace
+coordinate from Section~\ref{sec:square}. On
+$h_{z,t}=(f_z+t)^2$ these take values $1$ and $t$.
+
+\begin{lemma}\label{lem:slice}
+In the $J$-dimensional space~\eqref{eq:ambient}, for each fixed $t$,
+\[
+ \Aff\{h_{z,t}:z\in K^d\}
+   =\{w:\lambda(w)=1,\ \rho(w)=t\}.
+\]
+There is one linear coordinate system in which the joint hull for $m$
+blocks consists of the tuples $((1,t,x_j))_{j=1}^m$ with one common
+$t$ and arbitrary $x_j\in K^b$.
+\end{lemma}
+\begin{proof}
+The two constraints are independent. Expand
+$h_{z,t}=f_z^2+2tf_z+t^2$ in $z$ for fixed $t$. In degree $j$ in $z$
+the highest possible $y$-degree is $4-j$ and this part comes entirely
+from $f_z^2$. For each $j=0,\ldots,4$, choose coefficients whose
+highest parts form a basis for that part of~\eqref{eq:expand}.
+Their union is independent by decreasing $y$-degree. Thus the row
+span has dimension at least $J-1$ by Theorem~\ref{thm:square}.
+It has dimension at most $J-1$ because $\rho=t\lambda$ on these rows.
+Normalization gives affine dimension $J-2$.
+
+Complete $\lambda,\rho$ to a basis of the dual space. With $t$
+fixed, the different shifts vary independently, so the Cartesian
+assertion of Lemma~\ref{lem:tensor} applies. The union of these
+products over $t$ is already affine. \qend
+\end{proof}
+
+\subsection{Joint switches preserve equality of shared coordinates}
+Suppose the current level consists of rows $(u,x_i)$ in the same
+basis on their respective label sets, with $u\in K^e$, $u_1=1$,
+shared by all nodes and $x_i\in K^b$ varying freely. Independence
+here concerns the affine hull. It imposes no probabilistic
+condition on the encrypted values.
+
+\begin{theorem}[Balanced shared products]\label{thm:shared}
+Let $e_0=2$, $b_0=J-2$ and for $j\ge0$ set
+\begin{equation}\label{eq:rec}
+ e_{j+1}=\binom{e_j+1}{2},\qquad b_{j+1}=2e_jb_j+b_j^2 .
+\end{equation}
+At level $j$, beginning with the squares at level zero, the exact
+joint affine width is
+\begin{equation}\label{eq:jointcost}
+ k_j=e_j-1+2^{a-j}b_j .
+\end{equation}
+This holds for the universal model. It holds for local switches when
+the first decoder ranges over all shifts and the common offset, and
+the masks feeding the subsequent quadratic blocks meet
+Lemma~\ref{lem:coverage}.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:slice} gives the starting chart. Consider one pair
+with coordinates $(u,x)$ and $(u,y)$. The tensor basis is independent
+on disjoint labels. In the product coefficients the two positions
+$u_i u_j$ and $u_j u_i$ agree, and the whole shared part is the same
+for each pair. Retain the coordinates
+\[
+ \underbrace{(u_i u_j)_{i\le j}}_{\text{one common vector}},
+ \qquad
+ \underbrace{(u_i x_l)_{i,l},\ (u_i y_l)_{i,l},\
+             (x_l y_k)_{l,k}}_{\text{separate for each pair}} .
+\]
+The deleted entries are recovered by copying. The retained entries
+are readable in the original tensor basis, so this change of
+coordinates is injective on the represented rows.
+
+Substituting $u_1=1$ gives a single constant and distinct linear or
+quadratic monomials in the other shared variables and all private
+variables. Distinct parents have disjoint private variables. These
+monomials are linearly independent as functions because their individual
+degrees are less than $p$. Hence their evaluations span the entire
+retained coordinate space. Their affine hull is precisely the slice
+in which the constant equals one. The common and local dimensions
+are given by~\eqref{eq:rec}, and the same argument applies recursively.
+Theorem~\ref{thm:profile} gives~\eqref{eq:jointcost}. The stated mask
+conditions justify the same closure at actual keys. \qend
+\end{proof}
+
+\paragraph{Why two product levels differ from one.}
+Writing $R_j=e_j+b_j$ gives
+$R_{j+1}=R_j^2-\binom{e_j}{2}$. With $J=14$ the pairs
+$(e_j,R_j)$ start at $(2,14)$, $(3,195)$ and $(6,38022)$.
+After the first product, the common coordinates originally read
+$(1,t,t^2)$. Their affine hull consists of all $(1,u,v)$.
+At the next product the shared monomials are
+$1,u,v,u^2,uv,v^2$. A direct product would still satisfy $v=u^2$.
+This explains why the final table can grow even when every pair
+uses the same private input.
+
+\begin{proposition}[One fused product]\label{prop:fused}
+For any $m\ge1$, fusing the squares and all products into one block
+after the relation-preserving switch gives terminal affine width
+\begin{equation}\label{eq:fused}
+ \sum_{s=0}^m\binom ms (J-2)^{m-s}\min(p,s+1)-1 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Fix $t$. By Lemma~\ref{lem:slice} the span in each block is the
+direct sum of the $b$ private coordinates and the line through
+$(1,t)$. Take the tensor product over the blocks. Group its
+coordinates by the subset of $s$ blocks that contribute a factor
+$(1,t)$. Different subsets use disjoint basis positions. For a
+fixed subset, varying $t$ gives the span of $(1,t)^{\otimes s}$,
+of rank $\min(p,s+1)$ by the Vandermonde matrix on $K$. The private
+factors supply $b^{m-s}$ independent coordinates, and for each fixed
+$t$ all these subspaces are available separately. Sum over subsets
+and subtract one for normalization. \qend
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Terminal widths for $p=5$, $d=3$. The shared columns have
+the same target~\eqref{eq:target}. Fusing allows a higher-degree
+preprocessing block. The last column switches the forms affinely
+before squaring and applies to either type of offset.}
+\label{tab:comparison}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$m$ & Fixed zero & Shared fused & Shared balanced & Affine first\\
+\midrule
+1 & 12 & 13 & 13 & 13\\
+2 & 168 & 194 & 194 & 195\\
+4 & 28,560 & 37,348 & 38,021 & 38,415\\
+8 & 815,730,720 & 1,317,613,732 & 1,445,672,468 & 1,475,789,055\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For an affine switch of the forms before squaring, even the slice
+$t=0$ already forces all $m$ independent constant terms by
+Lemma~\ref{lem:first}. Thus the last column of
+Table~\ref{tab:comparison} has width $J^m-1$.
+
+\subsection{Three different rates for one target}
+All three schedules in the next result evaluate the same family
+$F_t$ with the same private offset. They differ in the permitted
+intermediate operations.
+
+\begin{corollary}[Growth with the number of blocks]\label{cor:growth}
+Let $m=2^a$ and fix $p,d$ with $p\mid d+2$. Write $U_m,V_m,W_m$ for
+one plus the terminal widths of the fused, balanced and affine-first
+schedules, respectively. For $a\ge1$,
+\begin{align*}
+ (J-1)^m &\le U_m\le p(J-1)^m,\\
+ (J^2-4)^{m/2} &\le V_m\le (J^2-1)^{m/2},\\
+ W_m &=J^m .
+\end{align*}
+In particular both $V_m/U_m$ and $W_m/V_m$ grow at least exponentially
+in $m$. The limit of $V_m^{1/m}$ along powers of two exists and lies
+strictly between $J-1$ and $J$.
+\end{corollary}
+\begin{proof}
+In~\eqref{eq:fused} bound $\min(p,s+1)$ between $1$ and $p$ and
+apply the binomial theorem. By~\eqref{eq:rec},
+$b_1=J^2-4$ and $R_1=J^2-1$. At each later step
+$b_{j+1}\ge b_j^2$ and $R_{j+1}\le R_j^2$. Iterating and using
+$b_a\le R_a=V_m$ gives the bounds. The row rank for the affine-first
+schedule was proved in Corollary~\ref{cor:gap}. Since
+$(J-1)^2<J^2-4$ and $J^2-1<J^2$, the two ratios have exponential
+lower bounds. Finally $R_j^{1/2^j}$ is decreasing and bounded below,
+which proves the limit assertion. \qend
+\end{proof}
+
+For example, at $p=5,d=3$ the three bases are $13$, a number in
+$[\sqrt{192},\sqrt{195}]$, and $14$. Counting only the number of
+private inputs would miss the middle rate. These are costs of fixed
+schedules with different restrictions. A fused schedule requires
+a higher-degree calculation by the dealer.
+
+\section{Powers of a quadratic form}\label{sec:powers}
+We now permit a single power gate of exponent $h\ge1$ with $2h<p$.
+This is a fused block when $h>2$. The following calculation concerns
+universal or onto inputs. For $j\ge0$ set
+\[
+ N_j=\binom{d+j-1}{j},\qquad
+ J_j=N_j+2\sum_{i=0}^{j-1} N_i
+     =\binom{d+j}{j}+\binom{d+j-1}{j-1}.
+\]
+Use $N_j=J_j=0$ for negative indices and set $\binom n{-1}=0$.
+In particular $J_0=1$ and $J_2=J$ from Theorem~\ref{thm:square}.
+
+\begin{theorem}[Power ranks]\label{thm:power}
+Let $i_*$ be the first $i$ with
+\begin{equation}\label{eq:exception}
+ 1\le i\le\lfloor h/2\rfloor,\qquad p\mid d+2(h-i).
+\end{equation}
+If no such integer exists, set $i_*=h+1$. Then
+\[
+ \dim\Span\{g_{u,c}^{\,h}\}=J_h,\qquad
+ \dim\Span\{f_z^{\,h}\}=J_h-J_{h-2i_*}.
+\]
+Subtract one for the affine width in either case. For disjoint
+products the linear ranks multiply as in Corollary~\ref{cor:gap}.
+\end{theorem}
+\begin{proof}
+The general family has the coefficient spaces
+\[
+ \bigoplus_{j=0}^{h}\calS_j
+ \quad\oplus\quad
+ \bigoplus_{j=h+1}^{2h} Q^{j-h}\calS_{2h-j}.
+\]
+Indeed, degree $j\le h$ is supplied by the terms with $j$ factors
+from $u^\top y$ and $h-j$ from $c$. For $j>h$ take $j-h$ factors
+from $Q$ and $2h-j$ from $u^\top y$. Every other term of that degree
+is in the displayed space. All required multinomial coefficients
+are units. Injectivity of grid evaluation gives rank $J_h$.
+
+For the translates, expand $Q(y-z)^h$ in $z$. In degree $j$ its
+coefficient rank equals the rank of the derivative map
+\begin{equation}\label{eq:cat}
+ C_j:\calS_j\longrightarrow\calS_{2h-j},\qquad
+ P\longmapsto P(\partial) Q^h.
+\end{equation}
+This is the catalecticant description. Taylor coefficients involve
+only signs and invertible factorials since $2h<p$. Different values
+of $j$ have distinct degrees in $y$. The ranks for $j$ and $2h-j$
+are equal because swapping $y,z$ transposes the two coefficient
+matrices. It suffices to treat $0\le j\le h$.
+
+We can extend scalars to the algebraic closure without changing
+matrix ranks. An invertible change in $y$ and the same change in $z$
+puts $Q$ in the form $\sum x_l^2$. Work with polynomial coefficients
+after this change. Every order-$j$ derivative is divisible by
+$Q^{h-j}$. Divide by that common factor to obtain an endomorphism
+$T_j$ of $\calS_j$. Filter this space by
+\[
+ V_i=Q^i\calS_{j-2i},\qquad i=0,\ldots,\lfloor j/2\rfloor+1,
+\]
+where a negative degree denotes zero. We claim that $T_j$ acts
+on $V_i/V_{i+1}$ by the scalar
+\begin{equation}\label{eq:sigma}
+ \sigma_i=
+ \left(\prod_{v=0}^{i-1}2(h-v)(d+2h-2-2v)\right)
+ 2^{j-2i}(h-i)_{\underline{j-2i}},
+\end{equation}
+where the underline denotes a falling factorial.
+
+To verify the claim, let $P=Q^i A$ with $\deg A=j-2i$.
+The operator $Q(\partial)$ is the Laplacian $\Delta$ and
+$\Delta Q^a=2a(d+2a-2)Q^{a-1}$. Iterating gives the product in
+parentheses. For $k=j-2i$ derivatives of $Q^{h-i}$, the terms that
+differentiate $k$ separate factors give
+\[
+ 2^k(h-i)_{\underline{k}} Q^{h-i-k} A(x).
+\]
+Every remaining term has an additional undifferentiated factor
+of $Q$. Dividing by $Q^{h-j}$ gives~\eqref{eq:sigma} modulo
+$V_{i+1}$. This argument uses no direct-sum decomposition of the
+filtration.
+
+The scalar is nonzero before level $i_*$ because all falling
+factorials here are units. If that level occurs, the whole subspace
+$V_{i_*}$ maps to zero by the Laplacian factor. A kernel vector must
+lie in each successive level preceding it, since the induced scalar
+on the preceding quotient is nonzero. If $i_*$ is beyond the last
+nonzero layer, the kernel is zero. We obtain
+\[
+ \rank C_j=N_j-N_{j-2i_*}\quad (0\le j\le h).
+\]
+Summing these ranks and their reflected values gives
+$J_h-J_{h-2i_*}$. Both families have leading homogeneous part $Q^h$,
+so normalization and Lemma~\ref{lem:tensor} finish the proof. \qend
+\end{proof}
+
+\paragraph{Relation to orthogonal group dimensions.}
+There is a useful check on the formula. Evaluate the bilinear form
+\[
+ ((a,y,b),(a',z,b'))\longmapsto ab'+a'b-2y^\top Hz
+\]
+on $(1,y,Q(y))$ and $(1,z,Q(z))$. These vectors are isotropic and the
+pairing equals $Q(y-z)$. The ambient dimension is $d+2$.
+In dimensions covered by Theorems 1.1 and 1.2 of Arslan and
+Sin~\cite{as}, their simple-module dimension for highest weight
+$h\omega_1$ agrees numerically with our translate rank.
+Indeed, their exceptional multiple of $p$ is $d+2h-2i_*$,
+with parity equal to $d$, and the smaller weight is
+$h-2i_*$. The dimension before subtraction is
+$\binom{d+h+1}{h}-\binom{d+h-1}{h-2}=J_h$ for $h\ge2$.
+Thus the numerical dimension formula has a representation-theoretic
+precedent. The proof above directly treats the finite affine chart,
+including low dimensions, and compares its two switch schedules.
+
+For example, $(p,d,h)=(7,3,3)$ gives $25$ and $30$. For
+$(11,7,4)$ the first vanishing occurs at $i_*=2$ and the ranks
+are $449$ and $450$. These examples distinguish an early from a
+late vanishing factor.
+
+\section{Privacy and costs}\label{sec:cost}
+\subsection{A one-batch privacy experiment}
+The program, dimensions, public description distributions and
+switch rules are fixed. Generate independent public descriptions
+and independent uniform keys. The evaluator receives all descriptions
+and masked tables. It chooses $x_0,x_1\in K^N$ and receives
+$y=x_b+P_0(s_0)$. It sees no secret key, decryption result or
+decryption oracle. All public evaluations are deterministic functions
+of this view, with optional independent local randomness. Define the
+advantage as the absolute difference between its probabilities of
+outputting one in the two worlds. A fixed hidden setup parameter may
+also differ between worlds if the same public program, dimensions
+and decoder rules are used.
+
+Let $k_0=N$. For $0\le i\le L$ denote the sampled public description by
+$P_i$ and let $U_i$ be independent uniform on $K^{k_i}$. The
+per-stage decision pair is
+\begin{equation}\label{eq:assumption}
+ (P_i,P_i(s_i))\quad\text{and}\quad(P_i,U_i).
+\end{equation}
+An upper bound $\eps_i$ on distinguishing these distributions must
+hold for the corresponding reduction, including its simulation costs.
+For a computational interpretation all sampled descriptions, programs
+and simulations in the chosen parameter family must be efficient.
+For statistical privacy use their total variation distance.
+
+\begin{theorem}[Independent-key privacy]\label{thm:privacy}
+If the decision bounds hold at the specified dimensions and numbers
+of samples, the one-batch advantage is at most
+\[
+ \min\left(1,\ 2\sum_{i=0}^{L}\eps_i\right).
+\]
+The same reduction works for quantum polynomial-time evaluators with
+classical messages under the corresponding quantum decision bounds.
+\end{theorem}
+\begin{proof}
+Fix one world. Replace $v_L,v_{L-1},\ldots,v_1$ successively by
+independent uniform vectors. At step $i$ the reduction receives the
+pair~\eqref{eq:assumption}. It generates the input and earlier keys
+and tables, so it can compute the current payload. It adds the
+challenge vector to this payload. Every later table is already
+uniform, so its simulation needs no knowledge of $s_i$. Public
+metadata is recomputed from the simulated public prefix. A uniform
+challenge yields a uniform table even conditional on the earlier
+coins, since translation is a bijection.
+
+Once all tables have been replaced, use the challenge for index zero.
+Reveal its public description first, simulate the uniform tables and
+wait for the chosen pair of messages. Adding $x_b$ to the challenge
+vector gives the required last hybrid. In the ideal experiment the
+online label is uniform even for this adaptive choice. Both worlds
+now have the same distribution. The triangle inequality proves the
+claim. The simulation passes only classical messages and never
+rewinds the evaluator. \qend
+\end{proof}
+
+The argument uses an acyclic setup and a new independent key at every
+step. It gives no guarantee for key exposure, reuse on a second batch,
+or confidentiality against the decryptor. In particular the protocol
+does not enforce access to only one authorized output. The decision
+bound is an explicit assumption for a specified distribution, with
+no claimed reduction from generic MQ search. We give no computational
+parameter recommendation.
+
+\subsection{An unconditional option}
+A pad that is a public permutation of a uniform key has $\eps_i=0$.
+So does $P(u,w)=Mu+R(w)$ for independent uniform $u,w$, an invertible
+$M$ and any fixed quadratic $R$. These families are onto, and
+their linear matrices have full row rank. They require at least
+$k_i$ independent field elements of key entropy.
+
+For a second option write $P(s)=R(s)+As$, where $R$ is fixed or
+sampled independently of a uniform $k$ by $n$ matrix $A$. Conditioning
+on the full description of $R$, any distinct $s,s'$ satisfy
+$\Pr_A[P(s)=P(s')]=p^{-k}$. This follows by varying a column at which
+$s-s'$ is nonzero. Strong leftover hashing~\cite{stinson} gives
+\begin{equation}\label{eq:lhl}
+ \TV\big((P,P(s)),(P,U)\big)
+ \le \tfrac12\sqrt{(p^k-1)/p^n}.
+\end{equation}
+For completeness let $N=p^n$, $M=p^k$ and
+$c_{A,y}=|\{s:P(s)=y\}|$. The collision identity gives
+$\mathbb E_A\sum_y c_{A,y}^2=N+N(N-1)/M$. Hence
+$\mathbb E_A\sum_y(c_{A,y}/N-1/M)^2=(M-1)/(MN)$.
+Cauchy--Schwarz on the joint average yields~\eqref{eq:lhl}.
+Averaging over $R$ preserves the bound. This explains why a
+statistical guarantee with small error calls for long keys.
+
+\subsection{Accounting beyond encrypted width}
+An explicit dense quadratic in $n$ variables has
+$H_2(n)=\binom{n+2}{2}$ coefficients including the constant.
+Publishing both $P_i$ and $v_i$ costs
+$k_i(H_2(n_i)+1)$ field elements in a dense representation.
+The input mask description costs $N H_2(n_0)$ and the online input
+costs $N$. The dealer uses $\sum_{i=0}^L n_i$ key elements and
+the final recipient holds $n_L$. A dense scalar output has at most
+$H_2(n_L)$ coefficients. Structured pads can be much smaller.
+
+With explicit labels, one affine decoder may require
+$(k_i+1)w_i p^N$ public field elements. The stencil
+\eqref{eq:stencil} reduces the number of samples of the \emph{incoming}
+coordinates but leaves this label dependence intact. The product
+examples instead use explicit polynomial bases and paired products of
+basis functions. As Table~\ref{tab:comparison} shows, the resulting
+encrypted widths alone can still be large. Our metric gives an exact
+comparison within a fixed representation class. Exact finite-field
+arithmetic avoids a rounding step in these formulas. It establishes
+no performance or security advantage over LWE-based encryption.
+
+\section{Verification and limitations}\label{sec:verification}
+The accompanying artifact separates deductions in Lean, finite
+computations and arguments in the text. The following describes the
+scope of each.
+
+\paragraph{Formal results.}
+The Lean 4 development uses Mathlib. \verify{Stages} proves the
+componentwise optimum for affine state spaces and the inclusion for
+omitting a boundary. \verify{QuadraticImage} and \verify{Sampler}
+prove the coverage and interpolation lemmas. \verify{Forced} checks
+the onto-mask argument for arbitrary intermediate decoders.
+\verify{Products} and \verify{Blocks} prove the tensor rank and the
+width formula for every binary tree with normalized leaves.
+
+For $K=\F_5$, $d=3$ and $H=I$, \verify{Tables}, \verify{Minors}
+and \verify{Separation} check explicit spanning expansions and two
+invertible minors. In particular the kernel verifies the ranks $13$
+and $14$ and the two power laws for arbitrary binary trees.
+\verify{Bridge} checks the first widths in this example and the
+five-coordinate permutation identities. \verify{Periods} proves
+Theorem~\ref{thm:period} in general.
+
+\verify{Bias}, \verify{BiasMinors} and \verify{Slices} verify the
+five fixed-offset charts, their common coordinates and the joint
+leaf width $12m+1$. \verify{Shared} proves the full affine slice and
+dimension at a general joint product step in the retained monomial
+coordinates. \verify{Growth} checks the finite inequalities in
+Corollary~\ref{cor:growth} from the recurrence and the fused sum.
+\verify{Defect} checks the kernel computation
+in~\eqref{eq:middle} and \verify{Filtration} proves the kernel
+argument for a filtered linear map given the induced scalar actions.
+\verify{Extraction} and \verify{Privacy} formalize the leftover-hash
+inequality, its test bound, the statistical step for a new table
+and the two-world comparison after adaptive message choice.
+
+\paragraph{Boundary of the formalization.}
+The general polynomial expansions and differentiation argument in
+Theorem~\ref{thm:power}, the conversion between the tensor basis
+and the shared coordinates at all levels, the fused formula and
+the computational reduction are mathematical proofs in the text.
+In particular the formalization does not establish a computational
+assumption. The finite minor generator supplies candidate inverses.
+Lean checks the matrix identities independently.
+
+\paragraph{Independent calculations.}
+A standard-library Python program computes the ranks of the full
+$125$ by $125$ and $625$ by $125$ evaluation matrices. It expands
+both families of powers symbolically for 27 parameter and form
+choices, including examples with $i_*=2$. It tests 66 deterministic
+instances with one, two or four blocks. Each instance prepares all
+tables before the message, constructs explicit degree-two output
+polynomials and checks both decryption and local identities at
+additional key values. The finite tests serve as reproducibility
+checks. They do not establish asymptotic claims.
+
+\paragraph{Open questions.}
+The joint recurrence uses a single shared coordinate and a balanced
+tree. With several correlated private inputs, the shared monomials
+can satisfy additional linear dependencies. Determining the exact
+width for arbitrary patterns of sharing and arbitrary trees is a
+natural next problem. Another is to optimize encrypted width and
+the description size of a public decoder together. A short table can
+still require an impractically large public basis.
+
+\begin{thebibliography}{13}
+\bibitem{aik}
+Applebaum, B., Ishai, Y., Kushilevitz, E.
+\paperref{https://eprint.iacr.org/2012/255}{How to garble arithmetic circuits}.
+Cryptology ePrint Archive, 2012/255 (2012).
+\bibitem{as}
+Arslan, O., Sin, P.
+\paperref{https://arxiv.org/abs/0908.3035}{Some simple modules for classical
+groups and $p$-ranks of orthogonal and Hermitian geometries}.
+Journal of Algebra 327, 141--169 (2011).
+\bibitem{labhe}
+Barbosa, M., Catalano, D., Fiore, D.
+\paperref{https://eprint.iacr.org/2017/326}{Labeled homomorphic encryption.
+Scalable and privacy-preserving processing of outsourced data}.
+Cryptology ePrint Archive, 2017/326 (2017).
+\bibitem{beaver}
+Beaver, D.
+\paperref{https://doi.org/10.1007/3-540-46766-1_34}{Efficient multiparty
+protocols using circuit randomization}. CRYPTO 1991, LNCS 576,
+pp.~420--432 (1992).
+\bibitem{fss}
+Boyle, E., Chandran, N., Gilboa, N., Gupta, D., Ishai, Y., Kumar, N., Rathee, M.
+\paperref{https://www.microsoft.com/en-us/research/wp-content/uploads/2021/01/FSS.pdf}{Function secret sharing for mixed-mode and fixed-point secure computation}.
+EUROCRYPT (2021).
+\bibitem{bv}
+Brakerski, Z., Vaikuntanathan, V.
+\paperref{https://doi.org/10.1137/120868669}{Efficient fully homomorphic
+encryption from (standard) LWE}. SIAM Journal on Computing 43(2),
+831--871 (2014).
+\bibitem{chen}
+Chen, H.
+\paperref{https://arxiv.org/abs/1711.06319}{Optimizing relinearization in
+circuits for homomorphic encryption}. arXiv 1711.06319 (2017).
+\bibitem{dk}
+Dowerah, U., Krishnaswamy, S.
+\paperref{https://arxiv.org/abs/1910.06270}{Fully homomorphic encryption based
+on multivariate polynomial evaluation}. arXiv 1910.06270 (2019).
+\bibitem{flavi}
+Flavi, C.
+\paperref{https://arxiv.org/abs/2411.03161}{Decompositions of powers of
+quadrics}. arXiv 2411.03161 (2024).
+\bibitem{hly}
+Huang, Y.-J., Liu, F.-H., Yang, B.-Y.
+\paperref{https://homepage.iis.sinica.edu.tw/papers/byyang/13411-F.pdf}{Public-key
+cryptography from new multivariate quadratic assumptions}.
+PKC, LNCS 7293, pp.~190--205 (2012).
+\bibitem{llu}
+Liu, F.-H., Lu, C.-J., Yang, B.-Y.
+\paperref{https://cs.brown.edu/people/fl10/paper/mqprg.pdf}{Secure PRNGs from
+specialized polynomial maps over any $\F_q$}. Cryptology ePrint Archive,
+2007/405 (2007).
+\bibitem{karr}
+M\"uller-Olm, M., Seidl, H.
+\paperref{https://www.uni-muenster.de/imperia/md/content/informatik/agmueller-olm/publications/icalp04.pdf}{A note on Karr's algorithm}.
+ICALP, LNCS 3142, pp.~1016--1027 (2004).
+\bibitem{stinson}
+Stinson, D.R.
+\paperref{https://cs.uwaterloo.ca/~dstinson/papers/leftoverhash.pdf}{Universal
+hash families and the leftover hash lemma, and applications to cryptography
+and computing}. J. Combin. Math. Combin. Comput. 42, 3--31 (2002).
+\end{thebibliography}
+
+\appendix
+\section{A twelve-entry table by hand}\label{app:example}
+Work over $\F_5$ with $Q(y)=y_1^2+y_2^2+y_3^2$.
+Take $z=(1,2,1)$ and a first pad $r=(4,2,1)$. The dealer publishes
+$v=z+r=(0,4,2)$. The decoder $Q(y-v+S)$ gives $Q(y-z)$ at $S=r$.
+For the next table, use the public vector of functions
+\begin{align*}
+ B(y)=\big(&Q(y)y_1,Q(y)y_2,Q(y)y_3,y_1^2-y_3^2,y_2^2-y_3^2,\\
+            &y_1y_2,y_1y_3,y_2y_3,y_1,y_2,y_3,1\big).
+\end{align*}
+The trace constraint eliminates the third diagonal coefficient.
+Expanding the square gives $Q(y-z)^2=Q(y)^2+B(y)\cdot w$, where
+\[
+ w=(1,2,1,1,3,1,3,1,1,2,1,1).
+\]
+This vector is independent of the online message. For the last key
+$(s,a,b)$ choose $s=(0,1,2,3,4,0,1,2,3,4,0,1)$ and $(a,b)=(2,1)$.
+Let $P(s,a,b)=s+a^2e_1+ab e_2+b^2e_3$ with one-based indexing.
+The dealer publishes the second table
+\[
+ v'=w+P(s,a,b)=(0,0,4,4,2,1,4,3,4,1,1,2).
+\]
+Now let the sender choose $x=(1,1,0)$. The evaluator sees
+$y=x+z=(2,3,1)$, so $Q(y)^2=1$ and
+$B(y)=(3,2,4,3,3,1,2,3,2,3,1,1)$. The output polynomial is
+\begin{align*}
+ C(S,A,B')&=1+B(y)\cdot(v'-P(S,A,B'))\\
+           &=2-B(y)\cdot S+2A^2+3AB'+(B')^2 .
+\end{align*}
+The recipient finds $C(s,2,1)=4=Q(x)^2$. Only the fixed term
+$Q(y)^2$ is free in this chart. The constant basis function $1$ in
+$B$ has a secret coefficient and therefore consumes one entry.
+The displayed keys are test values for the arithmetic.
+\end{document}
